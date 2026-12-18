@@ -10,7 +10,7 @@ public class ClinicConfigurations : IEntityTypeConfiguration<Clinic>
     {
         builder.Property(c => c.Name).IsRequired().HasMaxLength(100);
         builder.HasIndex(c => c.Name).IsUnique();
-        builder.Property(c => c.Specialty).IsRequired().HasMaxLength(100);
+        builder.Property(c => c.Speciality).IsRequired().HasMaxLength(100);
         builder.Property(c => c.Location).IsRequired().HasMaxLength(200);
         builder.Property(c => c.Phone).IsRequired().HasMaxLength(20);
     }
