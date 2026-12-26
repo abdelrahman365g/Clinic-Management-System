@@ -13,8 +13,8 @@ public class DoctorConfigurations:IEntityTypeConfiguration<Doctor>
         builder.Property(d => d.Email).IsRequired().HasMaxLength(100);
         builder.HasIndex(d => d.Email).IsUnique();
         
-        builder.Property(d => d.PhoneNumber).IsRequired().HasMaxLength(20);
-        builder.HasIndex(d => d.PhoneNumber).IsUnique();
+        builder.Property(d => d.Phone).IsRequired().HasMaxLength(20);
+        builder.HasIndex(d => d.Phone).IsUnique();
         
         builder.Property(d => d.Title).HasConversion<string>().HasMaxLength(20);
         builder.Property(d => d.CreatedAt).HasDefaultValueSql("GETDATE()");
