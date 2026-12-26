@@ -1,6 +1,7 @@
 using AutoMapper;
 using ClinicManagement.DTOs.Clinics;
 using ClinicManagement.DTOs.Doctors;
+using ClinicManagement.DTOs.Patients;
 using ClinicManagement.Entities;
 using ClinicManagement.Entities.Enums;
 
@@ -12,6 +13,7 @@ public class MappingProfile : Profile
     {
         MappingClinics();
         MappingDoctors();
+        MappingPatients();
     }
 
     private void MappingClinics()
@@ -24,7 +26,14 @@ public class MappingProfile : Profile
     private void MappingDoctors()
     {
         CreateMap<Doctor, DoctorDto>().ForMember(dest => dest.ClinicName, opt => opt.MapFrom(src => src.Clinic.Name));
-        CreateMap<CreateDoctorDto, Doctor>().ForMember(dest => dest.Title, opt => opt.MapFrom(src => Enum.Parse<Title>(src.Title)));
-        CreateMap<UpdateDoctorDto, Doctor>().ForMember(dest => dest.Title, opt => opt.MapFrom(src => Enum.Parse<Title>(src.Title)));
+        CreateMap<CreateDoctorDto, Doctor>();
+        CreateMap<UpdateDoctorDto, Doctor>();
+    }
+
+    private void MappingPatients()
+    {
+        CreateMap<Patient, PatientDto>();
+        CreateMap<CreatePatientDto, Patient>();
+        CreateMap<UpdatePatientDto, Patient>();
     }
 }
