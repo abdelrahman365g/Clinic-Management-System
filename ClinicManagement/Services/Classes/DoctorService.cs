@@ -1,6 +1,7 @@
 using AutoMapper;
 using ClinicManagement.DTOs.Doctors;
 using ClinicManagement.Entities;
+using ClinicManagement.Exceptions;
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Interfaces;
 
@@ -35,7 +36,7 @@ public class DoctorService : IDoctorService
     public async Task<DoctorDto?> CreateDoctorAsync(CreateDoctorDto createDoctorDto, CancellationToken token = default)
     {
         var clinic = await _clinicRepository.GetByIdAsync(createDoctorDto.ClinicId, token);
-        if (clinic is null) return null;
+        if (clinic is null) throw new NotFoundException($"Clinic with ID {createDoctorDto.ClinicId}) does not exist.");
 
         var doctor = _mapper.Map<Doctor>(createDoctorDto);
         doctor.Clinic = clinic;
