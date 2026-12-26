@@ -2,7 +2,7 @@ namespace ClinicManagement.Entities.Enums;
 
 public enum Title
 {
-    Consultant,
+    Consultant = 1,
     Specialist,
     Resident
 }
