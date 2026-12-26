@@ -1,0 +1,12 @@
+using ClinicManagement.Entities.Enums;
+
+namespace ClinicManagement.Entities;
+
+public class Patient:BaseEntity
+{
+    public string FullName { get; set; } = null!;
+    public string Phone { get; set; } = null!;
+    public string? Email { get; set; }
+    public DateOnly DateOfBirth { get; set; }
+    public Gender Gender { get; set; }
+}
