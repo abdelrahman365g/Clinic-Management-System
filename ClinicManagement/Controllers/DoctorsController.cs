@@ -36,6 +36,8 @@ namespace ClinicManagement.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<DoctorDto>> Create(CreateDoctorDto dto, CancellationToken token)
         {
             var doctor = await _doctorService.CreateDoctorAsync(dto, token);
@@ -48,6 +50,7 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<ActionResult> Update(int id, UpdateDoctorDto dto, CancellationToken token)
         {
             var result = await _doctorService.UpdateDoctorAsync(id, dto, token);

@@ -1,6 +1,7 @@
 using AutoMapper;
 using ClinicManagement.DTOs.Clinics;
 using ClinicManagement.Entities;
+using ClinicManagement.Exceptions;
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Interfaces;
 
@@ -31,6 +32,14 @@ public class ClinicService:IClinicService
 
     public async Task<ClinicDto> CreateClinicAsync(CreateClinicDto createClinicDto, CancellationToken token = default)
     {
+        if( await _clinicRepository.AnyAsync(c => c.Name == createClinicDto.Name, token))
+        {
+            throw new ConflictException($"Clinic with name '{createClinicDto.Name}' already exists.");
+        }
+        if( await _clinicRepository.AnyAsync(c => c.Phone == createClinicDto.Phone, token))
+        {
+            throw new ConflictException($"Clinic with phone '{createClinicDto.Phone}' already exists.");
+        }
         var clinic = _mapper.Map<Clinic>(createClinicDto);
         await _clinicRepository.AddAsync(clinic, token);
         return _mapper.Map<ClinicDto>(clinic);
@@ -38,6 +47,15 @@ public class ClinicService:IClinicService
 
     public async Task<bool> UpdateClinicAsync(int id, UpdateClinicDto updateClinicDto, CancellationToken token = default)
     {
+        if( await _clinicRepository.AnyAsync(c => c.Name == updateClinicDto.Name && c.Id != id, token))
+        {
+            throw new ConflictException($"Clinic with name '{updateClinicDto.Name}' already exists.");
+        }
+        if( await _clinicRepository.AnyAsync(c => c.Phone == updateClinicDto.Phone && c.Id != id, token))
+        {
+            throw new ConflictException($"Clinic with phone '{updateClinicDto.Phone}' already exists.");
+        }
+        
         var clinic = await _clinicRepository.GetByIdAsync(id, token);
         if(clinic is null) return false;
         _mapper.Map(updateClinicDto, clinic);
