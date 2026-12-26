@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using ClinicManagement.Contexts;
 using ClinicManagement.Entities;
 using ClinicManagement.Repositories.Interfaces;
@@ -41,5 +42,10 @@ public class GenericRepository<TEntity>: IGenericRepository<TEntity> where TEnti
     {
         _dbSet.Remove(entity);
         return await _context.SaveChangesAsync(token);
+    }
+
+    public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken token = default)
+    {
+        return await _dbSet.AnyAsync(predicate, token);
     }
 }
