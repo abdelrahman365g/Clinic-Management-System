@@ -5,6 +5,8 @@ using ClinicManagement.Repositories.Classes;
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Classes;
 using ClinicManagement.Services.Interfaces;
+using ClinicManagement.Validators.Patients;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicManagement;
@@ -26,6 +28,7 @@ public class Program
             options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
         builder.Services.AddAutoMapper(config => { config.AddProfile(new MappingProfile()); });
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>().AddProblemDetails();
+        builder.Services.AddValidatorsFromAssemblyContaining<CreatePatientDtoValidator>();
         
         builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         builder.Services.AddScoped<IClinicService, ClinicService>();
