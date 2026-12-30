@@ -40,7 +40,7 @@ public class DoctorService : IDoctorService
     public async Task<DoctorDto?> CreateDoctorAsync(CreateDoctorDto createDoctorDto, CancellationToken token = default)
     {
         var clinic = await _clinicRepository.GetByIdAsync(createDoctorDto.ClinicId, token);
-        if (clinic is null) throw new NotFoundException($"Clinic with ID {createDoctorDto.ClinicId}) does not exist.");
+        if (clinic is null) throw new BadRequestException($"Clinic with ID {createDoctorDto.ClinicId}) does not exist.");
         
         if(await _doctorRepository.AnyAsync(d => d.Email == createDoctorDto.Email, token))
             throw new ConflictException($"Doctor with email '{createDoctorDto.Email}' already exists.");
