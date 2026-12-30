@@ -44,6 +44,28 @@ public class AppointmentRepository : GenericRepository<Appointment>, IAppointmen
         return await query.OrderBy(a => a.StartTime).ToListAsync(token);
     }
 
+    public async Task<IEnumerable<Appointment>> GetPatientHistoryAsync(int patientId, DateOnly? startTime,
+        DateOnly? endTime, CancellationToken token = default)
+    {
+        var query = _dbSet.Include(a => a.Patient).Include(a => a.Doctor)
+            .ThenInclude(d => d.Clinic).AsNoTracking();
+
+        if (patientId != 0) query = query.Where(a => a.PatientId == patientId);
+        if (startTime is not null)
+        {
+            var from = startTime.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(a => a.StartTime >= from);
+        }
+
+        if (endTime is not null)
+        {
+            var to = endTime.Value.ToDateTime(TimeOnly.MaxValue);
+            query = query.Where(a => a.StartTime < to);
+        }
+
+        return await query.OrderBy(a => a.StartTime).ToListAsync(token);
+    }
+
     public Task<Appointment?> GetByIdWithDetailsAsync(int id, CancellationToken token = default)
     {
         return _dbSet.Include(a => a.Patient)
