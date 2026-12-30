@@ -1,6 +1,7 @@
 using AutoMapper;
 using ClinicManagement.DTOs.Doctors;
 using ClinicManagement.Entities;
+using ClinicManagement.Entities.Enums;
 using ClinicManagement.Exceptions;
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Interfaces;
@@ -11,13 +12,16 @@ public class DoctorService : IDoctorService
 {
     private readonly IDoctorRepository _doctorRepository;
     private readonly IGenericRepository<Clinic> _clinicRepository;
+    private readonly IAppointmentRepository _appointmentRepository;
     private readonly IMapper _mapper;
 
     public DoctorService(IDoctorRepository doctorRepository, IGenericRepository<Clinic> clinicRepository,
+        IAppointmentRepository appointmentRepository,
         IMapper mapper)
     {
         _doctorRepository = doctorRepository;
         _clinicRepository = clinicRepository;
+        _appointmentRepository = appointmentRepository;
         _mapper = mapper;
     }
 
@@ -49,10 +53,10 @@ public class DoctorService : IDoctorService
         CancellationToken token = default)
     {
         var doctor = await _doctorRepository.GetByIdAsync(id, token);
-        if (doctor is null) return false;
+        if (doctor is null) throw new NotFoundException($"Doctor with ID {id} does not exist.");
 
         var clinic = await _clinicRepository.GetByIdAsync(updateDoctorDto.ClinicId, token);
-        if (clinic is null) return false;
+        if (clinic is null) throw new NotFoundException($"Clinic with ID {updateDoctorDto.ClinicId} does not exist.");
 
         _mapper.Map(updateDoctorDto, doctor);
         var result = await _doctorRepository.UpdateAsync(doctor, token);
@@ -62,7 +66,11 @@ public class DoctorService : IDoctorService
     public async Task<bool> DeleteDoctorAsync(int id, CancellationToken token = default)
     {
         var doctor = await _doctorRepository.GetByIdAsync(id, token);
-        if (doctor is null) return false;
+        if (doctor is null) throw new NotFoundException($"Doctor with ID {id} does not exist.");
+        
+        if(await _appointmentRepository.AnyAsync(a => a.DoctorId == id && a.Status == AppointmentStatus.Scheduled, token))
+            throw new ConflictException($"Doctor with ID {id} has scheduled appointments and cannot be deleted.");
+        
         var result = await _doctorRepository.DeleteAsync(doctor, token);
         return result > 0;
     }
