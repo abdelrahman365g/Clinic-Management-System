@@ -45,7 +45,7 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.DoctorName, opt => opt.MapFrom(src => src.Doctor.FullName))
             .ForMember(dest => dest.PatientName, opt => opt.MapFrom(src => src.Patient.FullName))
             .ForMember(dest => dest.ClinicName, opt => opt.MapFrom(src => src.Doctor.Clinic.Name))
-            .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()));
+            .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString())).ReverseMap();
 
         CreateMap<CreateAppointmentDto, Appointment>().ForMember(dest => dest.EndTime,
             opt => opt.MapFrom(src => src.StartTime.AddMinutes(src.DurationMinutes)));
