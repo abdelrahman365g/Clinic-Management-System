@@ -8,7 +8,7 @@ public class AppointmentDto
     public int DoctorId { get; set; }
     public string DoctorName { get; set; } = null!;
     public string ClinicName { get; set; } = null!;
-    public TimeOnly StartTime { get; set; }
-    public TimeOnly EndTime { get; set; }
+    public DateTime StartTime { get; set; }
+    public DateTime EndTime { get; set; }
     public string Status { get; set; } = null!;
 }

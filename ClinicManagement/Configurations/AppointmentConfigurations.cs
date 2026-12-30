@@ -16,6 +16,6 @@ public class AppointmentConfigurations : IEntityTypeConfiguration<Appointment>
         builder.HasOne(a => a.Doctor).WithMany(d => d.Appointments).HasForeignKey(a => a.DoctorId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(a => new { a.DoctorId, a.StartTime }).IsUnique();
+        builder.HasIndex(a => new { a.DoctorId, a.StartTime }).IsUnique().HasFilter("[Status] = 'Scheduled'");
     }
 }

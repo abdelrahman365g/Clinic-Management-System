@@ -34,7 +34,7 @@ public class AppointmentService : IAppointmentService
 
     public async Task<AppointmentDto?> GetByIdAsync(int id, CancellationToken token = default)
     {
-        var appointment = await _appointmentRepository.GetByIdAsync(id, token) ??
+        var appointment = await _appointmentRepository.GetByIdWithDetailsAsync(id, token) ??
                           throw new NotFoundException($"Appointment with Id '{id}' does not exist.");
 
         return _mapper.Map<AppointmentDto?>(appointment);
@@ -67,7 +67,7 @@ public class AppointmentService : IAppointmentService
         var appointment = _mapper.Map<Appointment>(dto);
 
         await _appointmentRepository.AddAsync(appointment, token);
-        return _mapper.Map<AppointmentDto>(await _appointmentRepository.GetByIdAsync(appointment.Id, token));
+        return _mapper.Map<AppointmentDto>(await _appointmentRepository.GetByIdWithDetailsAsync(appointment.Id, token));
     }
 
     public async Task<bool> CancelAsync(int id, CancellationToken token = default)
@@ -77,7 +77,7 @@ public class AppointmentService : IAppointmentService
 
         if (appointment.Status != AppointmentStatus.Scheduled)
             throw new ConflictException($"Appointment is already '{appointment.Status}' and can not be canceled.");
-        if (appointment.StartTime > DateTime.Now)
+        if (appointment.StartTime <= DateTime.Now)
             throw new ConflictException($"Appointment has already started and can not be canceled.");
 
         appointment.Status = AppointmentStatus.Canceled;
