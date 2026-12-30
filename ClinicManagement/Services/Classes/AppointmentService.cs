@@ -49,6 +49,7 @@ public class AppointmentService : IAppointmentService
         var endTime = dto.StartTime.AddMinutes(dto.DurationMinutes);
         
         if(await _appointmentRepository.HasDoctorOverlapAsync(dto.DoctorId, dto.StartTime, endTime, token)) throw new ConflictException($"Doctor has an overlapping appointment.");
+        if(await _appointmentRepository.HasPatientOverlapAsync(dto.PatientId, dto.StartTime, endTime, token)) throw new ConflictException($"Patient has an overlapping appointment.");
         
         var appointment = _mapper.Map<Appointment>(dto);
 
