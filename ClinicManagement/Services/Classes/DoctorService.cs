@@ -63,6 +63,11 @@ public class DoctorService : IDoctorService
 
         var clinic = await _clinicRepository.GetByIdAsync(updateDoctorDto.ClinicId, token);
         if (clinic is null) throw new NotFoundException($"Clinic with ID {updateDoctorDto.ClinicId} does not exist.");
+        
+        if (await _doctorRepository.AnyAsync(d => d.Email == updateDoctorDto.Email && d.Id != id, token))
+            throw new ConflictException("Another doctor already uses this email.");
+        if (await _doctorRepository.AnyAsync(d => d.Phone == updateDoctorDto.Phone && d.Id != id, token))
+            throw new ConflictException("Another doctor already uses this phone number.");
 
         _mapper.Map(updateDoctorDto, doctor);
         var result = await _doctorRepository.UpdateAsync(doctor, token);
