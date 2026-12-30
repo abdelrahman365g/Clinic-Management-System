@@ -17,6 +17,7 @@ public class AppointmentsController : ApiBaseController
     }
 
     [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<AppointmentDto>>> GetAllAppointments([FromQuery] AppointmentsQueryParameters queryParameters, CancellationToken token)
     {
         var appointments = await _appointmentService.SearchAsync(queryParameters, token);
@@ -24,6 +25,8 @@ public class AppointmentsController : ApiBaseController
     }
     
     [HttpGet("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AppointmentDto>> GetAppointmentById(int id, CancellationToken token)
     {
         var appointment = await _appointmentService.GetByIdAsync(id, token);
@@ -31,6 +34,9 @@ public class AppointmentsController : ApiBaseController
     }
     
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AppointmentDto>> CreateAppointment([FromBody] CreateAppointmentDto dto, CancellationToken token)
     {
         var validationResult = await _createAppointmentValidator.ValidateAsync(dto, token);
@@ -42,6 +48,10 @@ public class AppointmentsController : ApiBaseController
     }
     
     [HttpPost("{id}/cancel")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> CancelAppointment(int id, CancellationToken token)
     {
         var result = await _appointmentService.CancelAsync(id, token);
