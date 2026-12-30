@@ -1,18 +1,21 @@
 using ClinicManagement.DTOs.Clinics;
 using ClinicManagement.Services.Interfaces;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ClinicsController : ControllerBase
+    public class ClinicsController : ApiBaseController
     {
         private readonly IClinicService _clinicService;
-        
-        public ClinicsController(IClinicService clinicService)
+        private readonly IValidator<CreateClinicDto> _createValidator;
+        private readonly IValidator<UpdateClinicDto> _updateValidator;
+
+        public ClinicsController(IClinicService clinicService, IValidator<CreateClinicDto> createValidator, IValidator<UpdateClinicDto> updateValidator)
         {
             _clinicService = clinicService;
+            _createValidator = createValidator;
+            _updateValidator = updateValidator;
         }
         
         [HttpGet]
@@ -37,6 +40,9 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken token)
         {
+            var validationResult = await _createValidator.ValidateAsync(dto, token);
+            if (!validationResult.IsValid) return ValidationProblem(ToModelState(validationResult));
+            
             var clinic = await _clinicService.CreateClinicAsync(dto, token);
             return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
         }
@@ -47,6 +53,9 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken token)
         {
+            var validationResult = await _updateValidator.ValidateAsync(dto, token);
+            if (!validationResult.IsValid) return ValidationProblem(ToModelState(validationResult));
+            
             var result = await _clinicService.UpdateClinicAsync(id, dto, token);
             return result ? NoContent() : NotFound();
         }
