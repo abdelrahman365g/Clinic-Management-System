@@ -11,4 +11,5 @@ public class Doctor : BaseEntity
     public int YearsOfExperience { get; set; }
     public int ClinicId { get; set; }
     public Clinic Clinic { get; set; } = null!;
+    public ICollection<Appointment> Appointments { get; set; } = [];
 }
